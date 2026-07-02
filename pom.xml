@@ -10,7 +10,8 @@
     <version>1.0.0</version>
     <modules>
         <module>hm-common</module>
-        <module>hm-service</module>
+        <module>hamll-api</module>
+        <module>services</module>
     </modules>
 
     <parent>

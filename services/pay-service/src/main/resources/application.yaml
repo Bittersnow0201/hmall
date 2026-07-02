@@ -1,0 +1,57 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: pay-service
+  profiles:
+    active: local
+  datasource:
+    url: jdbc:mysql://${hm.db.host}:3306/hm-pay?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: ${hm.db.pw}
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+mybatis-plus:
+  mapperLocations: classpath*:/mapper/*Mapper.xml
+  typeAliasesPackage: com.hmall.pay.domain.po
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+  global-config:
+    db-config:
+      id-type: auto
+logging:
+  level:
+    com.hmall: debug
+  pattern:
+    dateformat: HH:mm:ss:SSS
+  file:
+    path: "logs/${spring.application.name}"
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+  group-configs:
+    - group: 'pay-service'
+      display-name: '支付服务'
+      paths-to-match: '/**'
+      packages-to-scan: com.hmall.pay.controller
+knife4j:
+  enable: true
+  production: false
+  basic:
+    enable: false
+    username: hmall
+    password: 123456
+  setting:
+    swagger-model-name: 实体类列表
+hm:
+  auth:
+    includePaths:
+      - /pay-orders/**
