@@ -1,0 +1,21 @@
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+  group-configs:
+    - group: 'hmall'
+      display-name: '黑马商城-${hm.swagger.title}服务'
+      paths-to-match: '/**'
+      packages-to-scan: ${hm.swagger.package}
+knife4j:
+  enable: true
+  production: false
+  basic:
+    enable: false
+    username: hmall
+    password: 123456
+  setting:
+    swagger-model-name: 实体类列表

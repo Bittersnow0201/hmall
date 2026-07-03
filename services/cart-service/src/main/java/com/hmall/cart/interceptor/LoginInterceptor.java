@@ -1,4 +1,5 @@
 package com.hmall.cart.interceptor;
+import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hmall.common.domain.R;
 import com.hmall.common.exception.UnauthorizedException;
@@ -16,6 +17,12 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        // 优先使用网关传递的用户信息，避免被后续逻辑覆盖
+        String userInfo = request.getHeader("user-info");
+        if (StrUtil.isNotBlank(userInfo)) {
+            UserContext.setUser(Long.valueOf(userInfo));
+            return true;
+        }
         String token = request.getHeader("authorization");
         if (token != null && !token.isBlank()) {
             try {

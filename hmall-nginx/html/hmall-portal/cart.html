@@ -52,7 +52,7 @@
                     <div class="item-msg">
                         <span>
                           <p v-text="c.name" style="overflow: hidden"></p>
-                          <span v-for="(v,k) in  JSON.parse(c.spec)" :key="k">
+                          <span v-for="(v,k) in  JSON.parse(c.spec || '{}')" :key="k">
                             <a href="#" @click.prevent="">{{v}}</a> |
                           </span>
                         </span>

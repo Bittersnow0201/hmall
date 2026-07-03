@@ -1,0 +1,21 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: trade-service
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+  config:
+    import:
+      - optional:nacos:shared-jdbc.yaml
+      - optional:nacos:shared-log.yaml
+      - optional:nacos:shared-swagger.yaml
+      - optional:nacos:shared-jwt.yaml
+      - optional:nacos:openfeign.yaml
+hm:
+  auth:
+    includePaths:
+      - /orders/**

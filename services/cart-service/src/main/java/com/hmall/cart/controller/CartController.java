@@ -34,7 +34,7 @@ public class CartController {
     @Operation(summary="删除购物车中商品")
     @DeleteMapping("{id}")
     public void deleteCartItem(@Param ("购物车条目id")@PathVariable("id") Long id){
-        cartService.removeById(id);
+        cartService.removeCartItem(id);
     }
 
     @Operation(summary="查询购物车列表")

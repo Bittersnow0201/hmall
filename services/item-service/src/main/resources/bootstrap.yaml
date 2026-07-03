@@ -1,0 +1,23 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: item-service
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+#      discovery:
+#        namespace: 91888918-384a-42ae-a456-b8d99d7cbb1f
+  config:
+    import:
+      - optional:nacos:shared-jdbc.yaml
+      - optional:nacos:shared-log.yaml
+      - optional:nacos:shared-swagger.yaml
+      - optional:nacos:shared-jwt.yaml
+hm:
+  auth:
+    excludePaths:
+      - /search/**
+      - /items/**
