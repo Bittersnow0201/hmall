@@ -16,6 +16,7 @@ spring:
       - optional:nacos:shared-log.yaml
       - optional:nacos:shared-swagger.yaml
       - optional:nacos:shared-jwt.yaml
+      - optional:nacos:shared-seata.yaml
 hm:
   auth:
     excludePaths:

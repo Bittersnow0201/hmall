@@ -33,6 +33,11 @@
             <groupId>io.github.openfeign</groupId>
             <artifactId>feign-okhttp</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.hmall</groupId>
+            <artifactId>hm-common</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <!-- springdoc knife4j 配置 -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>

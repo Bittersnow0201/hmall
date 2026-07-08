@@ -3,3 +3,6 @@ spring:
     openfeign:
       okhttp:
         enabled: true
+feign:
+  sentinel:
+    enabled: true

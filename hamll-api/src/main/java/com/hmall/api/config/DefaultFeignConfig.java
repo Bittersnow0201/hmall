@@ -1,5 +1,6 @@
 package com.hmall.api.config;
 
+import com.hmall.api.client.fallback.ItemClientFallback;
 import feign.Logger;
 import feign.RequestInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,5 +38,10 @@ public class DefaultFeignConfig {
                 template.header(key,value);
             }
         };
+    }
+
+    @Bean
+    public ItemClientFallback itemClientFallback() {
+        return new ItemClientFallback();
     }
 }

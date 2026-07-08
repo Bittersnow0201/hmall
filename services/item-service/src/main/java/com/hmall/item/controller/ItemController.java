@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Tag(name = "商品管理相关接口")
 @RestController
@@ -35,7 +36,8 @@ public class ItemController {
 
     @Operation(summary="根据id批量查询商品")
     @GetMapping
-    public List<ItemDTO> queryItemByIds(@RequestParam("ids") List<Long> ids){
+    public List<ItemDTO> queryItemByIds(@RequestParam("ids") List<Long> ids) throws InterruptedException {
+        TimeUnit.SECONDS.sleep(1);
         return itemService.queryItemByIds(ids);
     }
 

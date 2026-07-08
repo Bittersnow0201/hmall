@@ -20,6 +20,11 @@ spring:
       - optional:nacos:shared-jwt.yaml
       - optional:nacos:openfeign.yaml
       - optional:nacos:cart-service.yaml
+      - optional:nacos:shared-seata.yaml
+      - optional:nacos:shared-mq.yaml
+feign:
+  sentinel:
+    enabled: true # 开启feign对sentinel的支持
 hm:
   auth:
     includePaths:

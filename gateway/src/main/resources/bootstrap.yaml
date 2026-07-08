@@ -5,9 +5,14 @@ spring:
     name: gateway-service
   profiles:
     active: local
+  main:
+    allow-bean-definition-overriding: true
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848
+    sentinel:
+      transport:
+        dashboard: localhost:8090
   config:
     import:
       - optional:nacos:shared-log.yaml

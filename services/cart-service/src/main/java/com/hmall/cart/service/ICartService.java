@@ -24,5 +24,7 @@ public interface ICartService extends IService<Cart> {
 
     void removeByItemIds(Collection<Long> itemIds);
 
+    void removeByUserAndItemIds(Long userId, Collection<Long> itemIds);
+
     void removeCartItem(Long id);
 }

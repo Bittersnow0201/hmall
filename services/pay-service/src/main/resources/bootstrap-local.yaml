@@ -1,4 +1,7 @@
 hm:
+  mq:
+    host: localhost
+    password: 123456
   db:
     host: localhost
     pw: 1234

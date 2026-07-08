@@ -1,9 +1,9 @@
 package com.hmall.trade.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hmall.api.client.CartClient;
 import com.hmall.api.client.ItemClient;
 import com.hmall.api.dto.ItemDTO;
+import com.hmall.api.dto.OrderCreateMessageDTO;
 import com.hmall.common.exception.BadRequestException;
 import com.hmall.common.utils.BeanUtils;
 import com.hmall.common.utils.UserContext;
@@ -15,8 +15,10 @@ import com.hmall.trade.mapper.OrderMapper;
 import com.hmall.trade.service.IOrderDetailService;
 import com.hmall.trade.service.IOrderService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.seata.spring.annotation.GlobalTransactional;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -27,14 +29,15 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements IOrderService {
 
     private final ItemClient itemClient;
-    private final CartClient cartClient;
+    private final RabbitTemplate rabbitTemplate;
     private final IOrderDetailService detailService;
 
     @Override
-    @Transactional
+    @GlobalTransactional
     public Long createOrder(OrderFormDTO orderFormDTO) {
         Order order = new Order();
         List<OrderDetailDTO> detailDTOS = orderFormDTO.getDetails();
@@ -61,9 +64,16 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         List<OrderDetail> details = buildDetails(order.getId(), items, itemNumMap);
         detailService.saveBatch(details);
 
-        cartClient.deleteCartItemByIds(itemIds);
-
         List<com.hmall.api.dto.OrderDetailDTO> apiDetails = BeanUtils.copyList(detailDTOS, com.hmall.api.dto.OrderDetailDTO.class);
+        try {
+            rabbitTemplate.convertAndSend("trade.topic", "order.create",
+                    new OrderCreateMessageDTO()
+                            .setUserId(UserContext.getUser())
+                            .setDetails(apiDetails));
+        } catch (Exception e) {
+            log.error("订单创建消息发送失败，订单id：{}", order.getId(), e);
+        }
+
         try {
             itemClient.deductStock(apiDetails);
         } catch (Exception e) {

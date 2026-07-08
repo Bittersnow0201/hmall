@@ -1,0 +1,7 @@
+spring:
+  rabbitmq:
+    host: ${hm.mq.host:192.168.150.101}
+    port: ${hm.mq.port:5672}
+    virtual-host: ${hm.mq.virtual-host:/hmall}
+    username: ${hm.mq.username:hmall}
+    password: ${hm.mq.password}

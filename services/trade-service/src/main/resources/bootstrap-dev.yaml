@@ -1,4 +1,7 @@
 hm:
+  mq:
+    host: 192.168.150.101
+    password: 123
   db:
     host: mysql
     pw: 123
