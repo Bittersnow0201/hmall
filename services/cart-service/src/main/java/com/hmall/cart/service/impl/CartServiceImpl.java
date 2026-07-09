@@ -12,7 +12,6 @@ import com.hmall.common.utils.UserContext;
 import com.hmall.cart.config.CartProperties;
 import com.hmall.cart.domain.dto.CartFormDTO;
 import com.hmall.api.client.ItemClient;
-import com.hmall.api.dto.ItemDTO;
 import com.hmall.cart.domain.po.Cart;
 import com.hmall.cart.domain.vo.CartVO;
 import com.hmall.cart.mapper.CartMapper;
@@ -96,16 +95,17 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         // 1.获取商品id
         Set<Long> itemIds = vos.stream().map(CartVO::getItemId).collect(Collectors.toSet());
         // 2.查询商品
-        List<ItemDTO> items = itemClient.queryItemByIds(itemIds);
+        List<com.hmall.api.dto.ItemDTO> items = itemClient.queryItemByIds(itemIds);
         // 2.3.查询失败，抛出异常
         if (CollUtils.isEmpty(items)) {
             throw new BadRequestException("购物车中商品不存在！");
         }
         // 3.转为 id 到 item的map
-        Map<Long, ItemDTO> itemMap = items.stream().collect(Collectors.toMap(ItemDTO::getId, Function.identity()));
+        Map<Long, com.hmall.api.dto.ItemDTO> itemMap = items.stream()
+                .collect(Collectors.toMap(com.hmall.api.dto.ItemDTO::getId, Function.identity()));
         // 4.写入vo
         for (CartVO v : vos) {
-            ItemDTO item = itemMap.get(v.getItemId());
+            com.hmall.api.dto.ItemDTO item = itemMap.get(v.getItemId());
             if (item == null) {
                 continue;
             }

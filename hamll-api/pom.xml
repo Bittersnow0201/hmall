@@ -38,6 +38,11 @@
             <artifactId>hm-common</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <!-- springdoc knife4j 配置 -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>

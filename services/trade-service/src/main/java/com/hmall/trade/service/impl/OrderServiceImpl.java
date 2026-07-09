@@ -2,10 +2,13 @@ package com.hmall.trade.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmall.api.client.ItemClient;
+import com.hmall.api.client.PayClient;
 import com.hmall.api.dto.ItemDTO;
 import com.hmall.api.dto.OrderCreateMessageDTO;
+import com.hmall.api.dto.PayOrderDTO;
 import com.hmall.common.exception.BadRequestException;
 import com.hmall.common.utils.BeanUtils;
+import com.hmall.common.utils.RabbitMqHelper;
 import com.hmall.common.utils.UserContext;
 import com.hmall.trade.domain.dto.OrderDetailDTO;
 import com.hmall.trade.domain.dto.OrderFormDTO;
@@ -17,7 +20,6 @@ import com.hmall.trade.service.IOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.seata.spring.annotation.GlobalTransactional;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -33,7 +35,8 @@ import java.util.stream.Collectors;
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements IOrderService {
 
     private final ItemClient itemClient;
-    private final RabbitTemplate rabbitTemplate;
+    private final PayClient payClient;
+    private final RabbitMqHelper rabbitMqHelper;
     private final IOrderDetailService detailService;
 
     @Override
@@ -64,9 +67,10 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         List<OrderDetail> details = buildDetails(order.getId(), items, itemNumMap);
         detailService.saveBatch(details);
 
-        List<com.hmall.api.dto.OrderDetailDTO> apiDetails = BeanUtils.copyList(detailDTOS, com.hmall.api.dto.OrderDetailDTO.class);
+        List<com.hmall.api.dto.OrderDetailDTO> apiDetails =
+                BeanUtils.copyList(detailDTOS, com.hmall.api.dto.OrderDetailDTO.class);
         try {
-            rabbitTemplate.convertAndSend("trade.topic", "order.create",
+            rabbitMqHelper.sendMessage("trade.topic", "order.create",
                     new OrderCreateMessageDTO()
                             .setUserId(UserContext.getUser())
                             .setDetails(apiDetails));
@@ -84,11 +88,55 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public void markOrderPaySuccess(Long orderId) {
-        Order order = new Order();
-        order.setId(orderId);
-        order.setStatus(2);
-        order.setPayTime(LocalDateTime.now());
-        updateById(order);
+        lambdaUpdate()
+                .set(Order::getStatus, 2)
+                .set(Order::getPayTime, LocalDateTime.now())
+                .eq(Order::getId, orderId)
+                .eq(Order::getStatus, 1)
+                .update();
+    }
+
+    @Override
+    public List<Order> loadNoPayList() {
+        return lambdaQuery()
+                .eq(Order::getStatus, 1)
+                .le(Order::getCreateTime, LocalDateTime.now().minusMinutes(29))
+                .list();
+    }
+
+    @Override
+    @GlobalTransactional
+    public void handlerNoPayOrders(Long orderId) {
+        PayOrderDTO payOrderDTO = payClient.queryPayOrderByBizOrderNo(orderId);
+        if (payOrderDTO != null && payOrderDTO.getStatus() != null && payOrderDTO.getStatus() == 3) {
+            return;
+        }
+
+        Order order = getById(orderId);
+        if (order == null || order.getStatus() != 1) {
+            return;
+        }
+
+        boolean success = lambdaUpdate()
+                .set(Order::getStatus, 5)
+                .set(Order::getCloseTime, LocalDateTime.now())
+                .eq(Order::getId, orderId)
+                .eq(Order::getStatus, 1)
+                .update();
+        if (!success) {
+            return;
+        }
+
+        List<OrderDetail> details = detailService.lambdaQuery()
+                .eq(OrderDetail::getOrderId, orderId)
+                .list();
+        List<com.hmall.api.dto.OrderDetailDTO> items = details.stream()
+                .map(d -> new com.hmall.api.dto.OrderDetailDTO()
+                        .setItemId(d.getItemId())
+                        .setNum(d.getNum()))
+                .toList();
+
+        itemClient.restoreStock(items);
     }
 
     private List<OrderDetail> buildDetails(Long orderId, List<ItemDTO> items, Map<Long, Integer> numMap) {
